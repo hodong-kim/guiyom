@@ -1,7 +1,7 @@
 /* -*- Mode: C; indent-tabs-mode: nil; c-basic-offset: 2; tab-width: 2 -*- */
 /*
  * c-label.c
- * Copyright (C) 2021 Hodong Kim, All rights reserved.
+ * Copyright (C) 2021,2022 Hodong Kim, All rights reserved.
  * Unauthorized copying of this software, via any medium is strictly prohibited.
  * Proprietary and confidential.
  * Written by Hodong Kim <hodong@nimfsoft.com>
@@ -79,6 +79,109 @@ void c_label_set_text (CLabel *label, const char *text)
   }
 }
 
+PangoStyle translate_cstyle_to_pstyle (CFontStyle cstyle)
+{
+  PangoStyle pstyle;
+
+  switch (cstyle)
+  {
+    case C_FONT_STYLE_NORMAL:
+      pstyle = PANGO_STYLE_NORMAL;
+      break;
+    case C_FONT_STYLE_OBLIQUE:
+      pstyle = PANGO_STYLE_OBLIQUE;
+      break;
+    case C_FONT_STYLE_ITALIC:
+      pstyle = PANGO_STYLE_ITALIC;
+      break;
+    default:
+      pstyle = PANGO_STYLE_NORMAL;
+  }
+
+  return pstyle;
+}
+
+PangoWeight translate_cweight_to_pweight (CFontWeight cweight)
+{
+  PangoWeight pweight;
+
+  switch (cweight)
+  {
+    case C_FONT_WEIGHT_ULTRA_LIGHT:
+      pweight = PANGO_WEIGHT_THIN;
+      break;
+    case C_FONT_WEIGHT_EXTRA_LIGHT:
+      pweight = PANGO_WEIGHT_ULTRALIGHT;
+      break;
+    case C_FONT_WEIGHT_LIGHT:
+      pweight = PANGO_WEIGHT_LIGHT;
+      break;
+    case C_FONT_WEIGHT_SEMI_LIGHT:
+    case C_FONT_WEIGHT_NORMAL:
+      pweight = PANGO_WEIGHT_NORMAL;
+      break;
+    case C_FONT_WEIGHT_MEDIUM:
+      pweight = PANGO_WEIGHT_MEDIUM;
+      break;
+    case C_FONT_WEIGHT_SEMI_BOLD:
+      pweight = PANGO_WEIGHT_SEMIBOLD;
+      break;
+    case C_FONT_WEIGHT_BOLD:
+      pweight = PANGO_WEIGHT_BOLD;
+      break;
+    case C_FONT_WEIGHT_EXTRA_BOLD:
+      pweight = PANGO_WEIGHT_ULTRABOLD;
+      break;
+    case C_FONT_WEIGHT_ULTRA_BOLD:
+      pweight = PANGO_WEIGHT_HEAVY;
+      break;
+    default:
+      pweight = PANGO_WEIGHT_MEDIUM;
+  }
+
+  return pweight;
+}
+
+PangoStretch translate_cstretch_to_pstretch (CFontStretch cstretch)
+{
+  PangoStretch pstretch;
+
+  switch (cstretch)
+  {
+    case C_FONT_STRETCH_ULTRA_CONDENSED:
+      pstretch = PANGO_STRETCH_ULTRA_CONDENSED;
+      break;
+    case C_FONT_STRETCH_EXTRA_CONDENSED:
+      pstretch = PANGO_STRETCH_EXTRA_CONDENSED;
+      break;
+    case C_FONT_STRETCH_CONDENSED:
+      pstretch = PANGO_STRETCH_CONDENSED;
+      break;
+    case C_FONT_STRETCH_SEMI_CONDENSED:
+      pstretch = PANGO_STRETCH_SEMI_CONDENSED;
+      break;
+    case C_FONT_STRETCH_MEDIUM:
+      pstretch = PANGO_STRETCH_NORMAL;
+      break;
+    case C_FONT_STRETCH_SEMI_EXPANDED:
+      pstretch = PANGO_STRETCH_SEMI_EXPANDED;
+      break;
+    case C_FONT_STRETCH_EXPANDED:
+      pstretch = PANGO_STRETCH_EXPANDED;
+      break;
+    case C_FONT_STRETCH_EXTRA_EXPANDED:
+      pstretch = PANGO_STRETCH_EXTRA_EXPANDED;
+      break;
+    case C_FONT_STRETCH_ULTRA_EXPANDED:
+      pstretch = PANGO_STRETCH_ULTRA_EXPANDED;
+      break;
+    default:
+      pstretch = PANGO_STRETCH_NORMAL;
+  }
+
+  return pstretch;
+}
+
 void c_label_set_font_desc (CLabel *label, const CFontDesc *desc)
 {
   PangoFontDescription *current_desc;
@@ -104,87 +207,9 @@ void c_label_set_font_desc (CLabel *label, const CFontDesc *desc)
   current_weight  = pango_font_description_get_weight  (current_desc);
   current_stretch = pango_font_description_get_stretch (current_desc);
 
-  switch (desc->style)
-  {
-    case C_FONT_STYLE_NORMAL:
-      req_style = PANGO_STYLE_NORMAL;
-      break;
-    case C_FONT_STYLE_OBLIQUE:
-      req_style = PANGO_STYLE_OBLIQUE;
-      break;
-    case C_FONT_STYLE_ITALIC:
-      req_style = PANGO_STYLE_ITALIC;
-      break;
-    default:
-      req_style = PANGO_STYLE_NORMAL;
-  }
-
-  switch (desc->weight)
-  {
-    case C_FONT_WEIGHT_ULTRA_LIGHT:
-      req_weight = PANGO_WEIGHT_THIN;
-      break;
-    case C_FONT_WEIGHT_EXTRA_LIGHT:
-      req_weight = PANGO_WEIGHT_ULTRALIGHT;
-      break;
-    case C_FONT_WEIGHT_LIGHT:
-      req_weight = PANGO_WEIGHT_LIGHT;
-      break;
-    case C_FONT_WEIGHT_SEMI_LIGHT:
-    case C_FONT_WEIGHT_NORMAL:
-      req_weight = PANGO_WEIGHT_NORMAL;
-      break;
-    case C_FONT_WEIGHT_MEDIUM:
-      req_weight = PANGO_WEIGHT_MEDIUM;
-      break;
-    case C_FONT_WEIGHT_SEMI_BOLD:
-      req_weight = PANGO_WEIGHT_SEMIBOLD;
-      break;
-    case C_FONT_WEIGHT_BOLD:
-      req_weight = PANGO_WEIGHT_BOLD;
-      break;
-    case C_FONT_WEIGHT_EXTRA_BOLD:
-      req_weight = PANGO_WEIGHT_ULTRABOLD;
-      break;
-    case C_FONT_WEIGHT_ULTRA_BOLD:
-      req_weight = PANGO_WEIGHT_HEAVY;
-      break;
-    default:
-      req_weight = PANGO_WEIGHT_MEDIUM;
-  }
-
-  switch (desc->stretch)
-  {
-    case C_FONT_STRETCH_ULTRA_CONDENSED:
-      req_stretch = PANGO_STRETCH_ULTRA_CONDENSED;
-      break;
-    case C_FONT_STRETCH_EXTRA_CONDENSED:
-      req_stretch = PANGO_STRETCH_EXTRA_CONDENSED;
-      break;
-    case C_FONT_STRETCH_CONDENSED:
-      req_stretch = PANGO_STRETCH_CONDENSED;
-      break;
-    case C_FONT_STRETCH_SEMI_CONDENSED:
-      req_stretch = PANGO_STRETCH_SEMI_CONDENSED;
-      break;
-    case C_FONT_STRETCH_MEDIUM:
-      req_stretch = PANGO_STRETCH_NORMAL;
-      break;
-    case C_FONT_STRETCH_SEMI_EXPANDED:
-      req_stretch = PANGO_STRETCH_SEMI_EXPANDED;
-      break;
-    case C_FONT_STRETCH_EXPANDED:
-      req_stretch = PANGO_STRETCH_EXPANDED;
-      break;
-    case C_FONT_STRETCH_EXTRA_EXPANDED:
-      req_stretch = PANGO_STRETCH_EXTRA_EXPANDED;
-      break;
-    case C_FONT_STRETCH_ULTRA_EXPANDED:
-      req_stretch = PANGO_STRETCH_ULTRA_EXPANDED;
-      break;
-    default:
-      req_stretch = PANGO_STRETCH_NORMAL;
-  }
+  req_style   = translate_cstyle_to_pstyle     (desc->style);
+  req_weight  = translate_cweight_to_pweight   (desc->weight);
+  req_stretch = translate_cstretch_to_pstretch (desc->stretch);
 
   if ((strcmp (desc->family, current_family)) ||
       (desc->size != current_size) ||
@@ -237,21 +262,7 @@ void c_label_set_font_style (CLabel *label, CFontStyle style)
 
   desc = pango_font_description_new ();
 
-  switch (style)
-  {
-    case C_FONT_STYLE_NORMAL:
-      pango_style = PANGO_STYLE_NORMAL;
-      break;
-    case C_FONT_STYLE_OBLIQUE:
-      pango_style = PANGO_STYLE_OBLIQUE;
-      break;
-    case C_FONT_STYLE_ITALIC:
-      pango_style = PANGO_STYLE_ITALIC;
-      break;
-    default:
-      pango_style = PANGO_STYLE_NORMAL;
-  }
-
+  pango_style = translate_cstyle_to_pstyle (style);
   pango_font_description_set_style (desc, pango_style);
   pango_context_set_font_description (label->context, desc);
 
@@ -265,40 +276,7 @@ void c_label_set_font_weight (CLabel *label, CFontWeight weight)
 
   desc = pango_font_description_new ();
 
-  switch (weight)
-  {
-    case C_FONT_WEIGHT_ULTRA_LIGHT:
-      pango_weight = PANGO_WEIGHT_THIN;
-      break;
-    case C_FONT_WEIGHT_EXTRA_LIGHT:
-      pango_weight = PANGO_WEIGHT_ULTRALIGHT;
-      break;
-    case C_FONT_WEIGHT_LIGHT:
-      pango_weight = PANGO_WEIGHT_LIGHT;
-      break;
-    case C_FONT_WEIGHT_SEMI_LIGHT:
-    case C_FONT_WEIGHT_NORMAL:
-      pango_weight = PANGO_WEIGHT_NORMAL;
-      break;
-    case C_FONT_WEIGHT_MEDIUM:
-      pango_weight = PANGO_WEIGHT_MEDIUM;
-      break;
-    case C_FONT_WEIGHT_SEMI_BOLD:
-      pango_weight = PANGO_WEIGHT_SEMIBOLD;
-      break;
-    case C_FONT_WEIGHT_BOLD:
-      pango_weight = PANGO_WEIGHT_BOLD;
-      break;
-    case C_FONT_WEIGHT_EXTRA_BOLD:
-      pango_weight = PANGO_WEIGHT_ULTRABOLD;
-      break;
-    case C_FONT_WEIGHT_ULTRA_BOLD:
-      pango_weight = PANGO_WEIGHT_HEAVY;
-      break;
-    default:
-      pango_weight = PANGO_WEIGHT_MEDIUM;
-  }
-
+  pango_weight = translate_cweight_to_pweight (weight);
   pango_font_description_set_weight (desc, pango_weight);
   pango_context_set_font_description (label->context, desc);
 
@@ -312,39 +290,7 @@ void c_label_set_font_stretch (CLabel *label, CFontStretch stretch)
 
   desc = pango_font_description_new ();
 
-  switch (stretch)
-  {
-    case C_FONT_STRETCH_ULTRA_CONDENSED:
-      pango_stretch = PANGO_STRETCH_ULTRA_CONDENSED;
-      break;
-    case C_FONT_STRETCH_EXTRA_CONDENSED:
-      pango_stretch = PANGO_STRETCH_EXTRA_CONDENSED;
-      break;
-    case C_FONT_STRETCH_CONDENSED:
-      pango_stretch = PANGO_STRETCH_CONDENSED;
-      break;
-    case C_FONT_STRETCH_SEMI_CONDENSED:
-      pango_stretch = PANGO_STRETCH_SEMI_CONDENSED;
-      break;
-    case C_FONT_STRETCH_MEDIUM:
-      pango_stretch = PANGO_STRETCH_NORMAL;
-      break;
-    case C_FONT_STRETCH_SEMI_EXPANDED:
-      pango_stretch = PANGO_STRETCH_SEMI_EXPANDED;
-      break;
-    case C_FONT_STRETCH_EXPANDED:
-      pango_stretch = PANGO_STRETCH_EXPANDED;
-      break;
-    case C_FONT_STRETCH_EXTRA_EXPANDED:
-      pango_stretch = PANGO_STRETCH_EXTRA_EXPANDED;
-      break;
-    case C_FONT_STRETCH_ULTRA_EXPANDED:
-      pango_stretch = PANGO_STRETCH_ULTRA_EXPANDED;
-      break;
-    default:
-      pango_stretch = PANGO_STRETCH_NORMAL;
-  }
-
+  pango_stretch = translate_cstretch_to_pstretch (stretch);
   pango_font_description_set_stretch (desc, pango_stretch);
   pango_context_set_font_description (label->context, desc);
 

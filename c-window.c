@@ -1,7 +1,7 @@
 /* -*- Mode: C; indent-tabs-mode: nil; c-basic-offset: 2; tab-width: 2 -*- */
 /*
  * c-window.c
- * Copyright (C) 2021 Hodong Kim, All rights reserved.
+ * Copyright (C) 2021,2022 Hodong Kim, All rights reserved.
  * Unauthorized copying of this software, via any medium is strictly prohibited.
  * Proprietary and confidential.
  * Written by Hodong Kim <hodong@nimfsoft.com>
@@ -67,7 +67,7 @@ CWindow *c_window_new ()
                   WhitePixel (c_gui_display, DefaultScreen (c_gui_display)));
   c_hash_map_insert (c_gui_windows, C_UINT_TO_VOIDP (window->widget.window),
                      window);
-  window->children = c_array_new ((CFreeFunc) c_widget_free);
+  window->children = c_array_new ((CFreeFunc) c_widget_free, true);
 
   window->delete_window = XInternAtom (c_gui_display, "WM_DELETE_WINDOW", False);
   XSetWMProtocols (c_gui_display, window->widget.window,
@@ -81,7 +81,7 @@ CWindow *c_window_new ()
 
 void c_window_free (CWindow *window)
 {
-  c_array_free (window->children, true);
+  c_array_free (window->children);
   c_hash_map_remove (c_gui_windows, C_UINT_TO_VOIDP (window->widget.window));
   XDestroyWindow (c_gui_display, window->widget.window);
   free (window);
