@@ -211,7 +211,7 @@ void c_label_set_font_desc (CLabel *label, const CFontDesc *desc)
   req_weight  = translate_cweight_to_pweight   (desc->weight);
   req_stretch = translate_cstretch_to_pstretch (desc->stretch);
 
-  if ((strcmp (desc->family, current_family)) ||
+  if (!c_str_equal (desc->family, current_family) ||
       (desc->size != current_size) ||
       (req_style != current_style) ||
       (req_weight != current_weight) ||
