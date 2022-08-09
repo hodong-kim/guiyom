@@ -10,7 +10,7 @@ void c_gui_init ()
     c_gui_display = XOpenDisplay (NULL);
 
   if (!c_gui_windows)
-    c_gui_windows = c_hash_map_new (C_HASH_DIRECT, c_ptr_equal, NULL, NULL);
+    c_gui_windows = c_hash_map_new (c_hash_ptr, c_ptr_equal, NULL, NULL);
 }
 
 void c_gui_fini ()
