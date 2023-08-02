@@ -1,17 +1,18 @@
 /* -*- Mode: C; indent-tabs-mode: nil; c-basic-offset: 2; tab-width: 2 -*- */
 /*
- * c-label.c
- * Copyright (C) 2021,2022 Hodong Kim, All rights reserved.
+ * g-label.c
+ * Copyright (C) 2021-2023 Hodong Kim, All rights reserved.
  * Unauthorized copying of this software, via any medium is strictly prohibited.
  * Proprietary and confidential.
  * Written by Hodong Kim <hodong@nimfsoft.com>
  */
 
-#include "c-label.h"
+#include "g-label.h"
 #include <cairo-xlib.h>
-#include "clair-gui.h"
+#include "guiyom.h"
+#include "c-log.h"
 
-void c_label_free (CLabel *label)
+void g_label_free (GLabel *label)
 {
   if (label->cr)
     cairo_destroy (label->cr);
@@ -23,28 +24,30 @@ void c_label_free (CLabel *label)
   g_object_unref (label->context);
   g_object_unref (label->fontmap);
   free (label);
+  g_fini ();
 }
 
 /* width, height can be NULL. */
-void c_label_get_size (CLabel *label, int *width, int *height)
+void g_label_get_size (GLabel *label, int *width, int *height)
 {
   pango_layout_get_pixel_size (label->layout, width, height);
 }
 
-int c_label_get_baseline (CLabel *label)
+int g_label_get_baseline (GLabel *label)
 {
   return pango_layout_get_baseline (label->layout) / PANGO_SCALE;
 }
 
-void on_label_expose (CWidget *widget, XEvent *event)
+void on_label_expose (GWidget *widget, XEvent *event)
 {
-  Display *display = event->xexpose.display;
-  Window   window  = event->xexpose.window;
-  CLabel  *label   = (CLabel *) widget;
+  c_log_info ("on_label_expose");
+  Display *display = event->xany.display;
+  Window   window  = event->xany.window;
+  GLabel  *label   = (GLabel*) widget;
 
   int width, height;
 
-  c_label_get_size (label, &width, &height);
+  g_label_get_size (label, &width, &height);
 
   if (!label->surface)
     label->surface = cairo_xlib_surface_create (display, window, label->visual,
@@ -60,21 +63,21 @@ void on_label_expose (CWidget *widget, XEvent *event)
   pango_cairo_show_layout (label->cr, label->layout);
 }
 
-void c_label_set_text (CLabel *label, const char *text)
+void g_label_set_text (GLabel *label, const char *text)
 {
-  CWidget *widget = (CWidget *) label;
+  GWidget *widget = (GWidget *) label;
   pango_layout_set_text (label->layout, text, -1);
 
   if (widget->window)
   {
     int width, height;
-    c_label_get_size (label, &width, &height);
-    XResizeWindow (c_gui_display, widget->window, width, height);
+    g_label_get_size (label, &width, &height);
+    XResizeWindow (g_display, widget->window, width, height);
     XExposeEvent event  = { 0 };
     event.type    = Expose;
-    event.display = c_gui_display;
+    event.display = g_display;
     event.window  = widget->window;
-    XSendEvent (c_gui_display, widget->window, True,
+    XSendEvent (g_display, widget->window, True,
                 ExposureMask, (XEvent *) &event);
   }
 }
@@ -182,7 +185,7 @@ PangoStretch translate_cstretch_to_pstretch (CFontStretch cstretch)
   return pstretch;
 }
 
-void c_label_set_font_desc (CLabel *label, const CFontDesc *desc)
+void g_label_set_font_desc (GLabel *label, const CFontDesc *desc)
 {
   PangoFontDescription *current_desc;
   const char  *current_family;
@@ -231,7 +234,7 @@ void c_label_set_font_desc (CLabel *label, const CFontDesc *desc)
   }
 }
 
-void c_label_set_font_family (CLabel *label, const char *family)
+void g_label_set_font_family (GLabel *label, const char *family)
 {
   PangoFontDescription *desc;
 
@@ -243,7 +246,7 @@ void c_label_set_font_family (CLabel *label, const char *family)
   pango_font_description_free (desc);
 }
 
-void c_label_set_font_size (CLabel *label, int size) /* in points */
+void g_label_set_font_size (GLabel *label, int size) /* in points */
 {
   PangoFontDescription *desc;
 
@@ -255,7 +258,7 @@ void c_label_set_font_size (CLabel *label, int size) /* in points */
   pango_font_description_free (desc);
 }
 
-void c_label_set_font_style (CLabel *label, CFontStyle style)
+void g_label_set_font_style (GLabel *label, CFontStyle style)
 {
   PangoFontDescription *desc;
   PangoStyle            pango_style;
@@ -269,7 +272,7 @@ void c_label_set_font_style (CLabel *label, CFontStyle style)
   pango_font_description_free (desc);
 }
 
-void c_label_set_font_weight (CLabel *label, CFontWeight weight)
+void g_label_set_font_weight (GLabel *label, CFontWeight weight)
 {
   PangoFontDescription *desc;
   PangoWeight           pango_weight;
@@ -283,7 +286,7 @@ void c_label_set_font_weight (CLabel *label, CFontWeight weight)
   pango_font_description_free (desc);
 }
 
-void c_label_set_font_stretch (CLabel *label, CFontStretch stretch)
+void g_label_set_font_stretch (GLabel *label, CFontStretch stretch)
 {
   PangoFontDescription *desc;
   PangoStretch          pango_stretch;
@@ -297,22 +300,26 @@ void c_label_set_font_stretch (CLabel *label, CFontStretch stretch)
   pango_font_description_free (desc);
 }
 
-CLabel *c_label_new (const char *text)
+GLabel* g_label_new (const char *text)
 {
-  CLabel *label;
+  g_init ();
+  c_log_info ("g_label_new");
+  GLabel *label;
 
-  label = c_calloc (1, sizeof (CLabel));
+  label = c_calloc (1, sizeof (GLabel));
   label->fontmap = pango_cairo_font_map_new ();
+  c_log_info ("4");
   label->context = pango_font_map_create_context (label->fontmap);
+  c_log_info ("5");
   label->layout  = pango_layout_new (label->context);
-  label->visual  = DefaultVisual (c_gui_display, DefaultScreen (c_gui_display));
-
+  c_log_info ("6");
+  label->visual  = DefaultVisual (g_display, DefaultScreen (g_display));
+  c_log_info ("3");
   if (text)
-    c_label_set_text (label, text);
-
-  label->widget.get_size  = (CWidgetGetSizeFunc) c_label_get_size;
-  label->widget.free_func = (CWidgetFreeFunc)    c_label_free;
-  label->widget.expose    = on_label_expose;
-
+    g_label_set_text (label, text);
+  c_log_info ("2");
+  label->widget.expose = on_label_expose;
+  c_log_info ("1");
   return label;
 }
+

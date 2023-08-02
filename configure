@@ -1,0 +1,129 @@
+#!/bin/sh
+
+# default variables
+prefix="/usr/local"
+EXTRA_CFLAGS="-Wall -Werror -std=c2x"
+EXTRA_LDFLAGS="-Wl,-z,relro"
+hardening="-D_FORTIFY_SOURCE=2 -O1"
+debug="-DNDEBUG"
+VERSION="2023.07.04"
+
+for i in "$@"
+do
+case $i in
+  --debug)
+    debug="-DDEBUG -g"
+    ;;
+  --disable-hardening)
+    hardening=""
+    ;;
+  --libdir=*)
+    libdir="${i#*=}"
+    ;;
+  --prefix=*)
+    prefix="${i#*=}"
+    ;;
+  --help|*)
+    echo "Usage: ./configure [OPTION]..."
+    echo "  --help                      Show help messages"
+    echo "  --debug                     Enable debug options"
+    echo "  --disable-hardening         Disable hardening"
+    echo "  --libdir=PATH               Set PATH to libdir"
+    echo "  --prefix=DIRECTORY          Set DIRECTORY to prefix"
+    exit 1
+    ;;
+esac
+done
+
+case `uname` in
+  FreeBSD)
+    INTL_LDFLAG="-lintl"
+    ;;
+  *)
+    INTL_LDFLAG=""
+    ;;
+esac
+
+[ -z $libdir ] && libdir="$prefix/lib"
+eval libdir=$libdir
+
+EXTRA_CFLAGS=$EXTRA_CFLAGS" $hardening $debug"
+errmsg=""
+
+# check required packages
+
+MAKE=`which make 2> /dev/null` || MAKE=`which bmake 2> /dev/null`
+if test -z "$MAKE"; then
+  errmsg="$errmsg make"
+fi
+
+CC=`which clang16 2> /dev/null` || CC=`which cc 2> /dev/null`
+if test -z "$CC"; then
+  errmsg="$errmsg cc"
+fi
+
+# check pkg-config
+
+if test -z `which pkg-config`; then
+  echo "pkg-config not found."
+  echo "If you use FreeBSD, install pkgconf."
+  exit 1
+fi
+
+if ! pkg-config --exists x11; then errmsg="$errmsg x11"; fi
+if ! pkg-config --exists xft; then errmsg="$errmsg xft"; fi
+
+# print error messages
+
+if test -n "$errmsg"; then
+  echo "Not found: $errmsg"
+  exit 1
+fi
+
+#
+# Version policy
+#
+# If binary compatibility is broken:
+#
+#     major = major + 1
+#     minor = 0
+#     micro = 0
+#
+# When binary compatibility is preserved:
+#
+#   When API is added:
+#
+#     minor = minor + 1
+#     micro = 0
+#
+#   When API is the same:
+#
+#     micro = micro + 1
+#
+MAJOR_VERSION=0
+MINOR_VERSION=0
+MICRO_VERSION=0
+
+# generate config.mk
+
+cat > config.mk <<- EOF
+MAKE          = $MAKE
+CC            = $CC
+EXTRA_CFLAGS  = $EXTRA_CFLAGS
+EXTRA_LDFLAGS = $EXTRA_LDFLAGS
+VERSION       = $VERSION
+top_srcdir    = $(pwd)
+prefix        = $prefix
+libdir        = $libdir
+MKDIR_P       = mkdir -p
+MAJOR_VERSION = $MAJOR_VERSION
+MINOR_VERSION = $MINOR_VERSION
+MICRO_VERSION = $MICRO_VERSION
+ABI_VERSION   = $MAJOR_VERSION.$MINOR_VERSION.$MICRO_VERSION
+INTL_LDFLAG   = $INTL_LDFLAG
+EOF
+
+echo "Generated config.mk"
+echo "----------------------------------------------------------------"
+cat config.mk
+echo "----------------------------------------------------------------"
