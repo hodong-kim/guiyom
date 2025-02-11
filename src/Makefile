@@ -10,7 +10,7 @@ DEPS_CFLAGS = `pkg-config --cflags x11 xft fontconfig pangocairo` -I$(top_srcdir
 DEPS_LIBS   = `pkg-config --libs   x11 xft fontconfig pangocairo` \
 	$(top_srcdir)/../clair/src/libclair.so.0
 
-SKIA_DEPS_CFLAGS = $(defines) -I$(top_srcdir)/../clair/src -I/home/hodong/skia \
+SKIA_DEPS_CFLAGS = $(defines) -I$(top_srcdir)/../clair/src -I/home/hodong/projects/skia \
 	-I/usr/local/include
 
 C_SOURCES = \

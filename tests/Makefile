@@ -9,7 +9,7 @@ LDFLAGS = `pkg-config --libs x11 xft fontconfig pangocairo glx x11-xcb` \
 	-lstdc++ -lm -licuuc -lpng
 
 test-guiyom: Makefile test-guiyom.c ../src/libguiyom.a
-	clang16 -std=c2x $(CFLAGS) test-guiyom.c $(LDFLAGS) \
+	clang16 -std=c23 $(CFLAGS) test-guiyom.c $(LDFLAGS) \
 	../../../skia/out/Static/libskia.a \
 	../../../skia/out/Static/libsvg.a \
 	../../../skia/out/Static/libskshaper.a \

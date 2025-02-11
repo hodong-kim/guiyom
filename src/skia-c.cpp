@@ -8,7 +8,7 @@
  */
 #include "skia-c.h"
 #include "include/core/SkGraphics.h"
-#include "tools/window/unix/WindowContextFactory_unix.h"
+#include "tools/window/unix/XlibWindowInfo.h"
 #include "tools/window/DisplayParams.h"
 #include "tools/window/WindowContext.h"
 #include "tools/window/VulkanWindowContext.h"
@@ -57,7 +57,7 @@ vk_window_context_t* vk_window_context_new (Display* display, Window window)
   }
 
   std::unique_ptr<skwindow::WindowContext> context;
-  context = skwindow::MakeVulkanForXlib (winInfo, skwindow::DisplayParams ());
+  context = skwindow::MakeGaneshVulkanForXlib (winInfo, skwindow::DisplayParams ());
 
   if (context)
     return (vk_window_context_t*) context.release();

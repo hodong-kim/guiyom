@@ -2,7 +2,7 @@
 
 # default variables
 prefix="/usr/local"
-EXTRA_CFLAGS="-Wall -Werror -std=c2x"
+EXTRA_CFLAGS="-Wall -Werror -std=c23"
 EXTRA_LDFLAGS="-Wl,-z,relro"
 hardening="-D_FORTIFY_SOURCE=2 -O1"
 debug="-DNDEBUG"
