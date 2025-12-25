@@ -6,11 +6,11 @@ pkgconfig_DATA = guiyom.pc
 defines = -DSKSL_ENABLE_TRACING -DNDEBUG -DSK_TRIVIAL_ABI=\[\[clang$:$:trivial_abi\]\] -DSK_R32_SHIFT=16 -DSK_ENABLE_SKSL -DSK_ENABLE_SKSL_IN_RASTER_PIPELINE -DSK_ENABLE_PRECOMPILE -DSK_GANESH -DSK_GAMMA_APPLY_TO_A8 -DSK_ALLOW_STATIC_GLOBAL_INITIALIZERS=1 -DGR_TEST_UTILS=1 -DSK_USE_VMA -DSKIA_IMPLEMENTATION=1 -DSK_TYPEFACE_FACTORY_FREETYPE -DSK_GL -DSK_VULKAN -DSK_SUPPORT_PDF -DSK_CODEC_DECODES_JPEG -DSK_CODEC_DECODES_JPEG_GAINMAPS -DSK_XML -DSK_ENABLE_ANDROID_UTILS -DSK_HAS_HEIF_LIBRARY -DSK_CODEC_DECODES_PNG -DSK_CODEC_DECODES_WEBP -DSK_HAS_WUFFS_LIBRARY
 
 REQUIRES    = x11 pangocairo clair
-DEPS_CFLAGS = `pkg-config --cflags x11 xft fontconfig pangocairo` -I$(top_srcdir)/../clair/src -I/home/hodong/skia
+DEPS_CFLAGS = `pkg-config --cflags x11 xft fontconfig pangocairo` -I$(TOP_SRCDIR)/../clair/src -I/home/hodong/skia
 DEPS_LIBS   = `pkg-config --libs   x11 xft fontconfig pangocairo` \
-	$(top_srcdir)/../clair/src/libclair.so.0
+	$(TOP_SRCDIR)/../clair/src/libclair.so.0
 
-SKIA_DEPS_CFLAGS = $(defines) -I$(top_srcdir)/../clair/src -I/home/hodong/projects/skia \
+SKIA_DEPS_CFLAGS = $(defines) -I$(TOP_SRCDIR)/../clair/src -I/home/hodong/projects/skia \
 	-I/usr/local/include
 
 C_SOURCES = \
@@ -68,7 +68,7 @@ libguiyom.so.$(ABI_VERSION): $(C_SOURCES:.c=.o) $(H_SOURCES) Makefile
 				 libguiyom.so.$(MAJOR_VERSION).$(MINOR_VERSION)
 
 .SUFFIXES: .c .o
-.c.o: $(top_srcdir)/../clair/src/libclair.so.0
+.c.o: $(TOP_SRCDIR)/../clair/src/libclair.so.0
 	$(CC) -fPIC $(CFLAGS) -c $< -o $@
 
 guiyom.pc: ../config.mk Makefile
