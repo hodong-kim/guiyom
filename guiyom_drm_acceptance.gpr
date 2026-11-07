@@ -1,0 +1,44 @@
+-- ============================================================================
+-- guiyom_drm_acceptance.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+
+with "guiyom_objects.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_DRM_Acceptance is
+
+  Extra_Linker_Switches := ();
+
+  case Guiyom_Config.Target_OS is
+    when "linux" | "freebsd" =>
+      Extra_Linker_Switches :=
+        (Guiyom_Config.Object_Output_Root &
+         "/objects/guiyom-c-drm_callbacks.o");
+    when others =>
+      null;
+  end case;
+
+  for Languages use ("Ada");
+  for Source_Dirs use ("tests/native/drm");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/drm-acceptance";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("guiyom_drm_acceptance.adb");
+
+  package Builder is
+    for Executable ("guiyom_drm_acceptance.adb") use
+      "guiyom-drm-acceptance";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches;
+    for Switches ("guiyom_drm_acceptance.adb") use
+      Guiyom_Config.Test_Linker_Switches & Extra_Linker_Switches;
+  end Linker;
+
+end Guiyom_DRM_Acceptance;

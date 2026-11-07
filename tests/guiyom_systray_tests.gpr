@@ -1,0 +1,25 @@
+-- ============================================================================
+-- guiyom_systray_tests.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "../guiyom_systray.gpr";
+with "../guiyom_config.gpr";
+
+project Guiyom_Systray_Tests is
+
+  for Languages use ("Ada");
+  for Source_Dirs use ("systray", "guiyom");
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/systray-tests";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("guiyom_systray_test_main.adb");
+
+  package Builder is
+    for Executable ("guiyom_systray_test_main.adb") use
+      "guiyom-systray-tests";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+end Guiyom_Systray_Tests;

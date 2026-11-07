@@ -1,0 +1,30 @@
+-- ============================================================================
+-- guiyom_wayland_clipboard_acceptance.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_objects.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Wayland_Clipboard_Acceptance is
+
+  for Languages use ("Ada", "C");
+  for Source_Dirs use ("tests/native/wayland_clipboard");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/wayland-clipboard-acceptance";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("wayland_clipboard_acceptance.adb");
+
+  package Builder is
+    for Executable ("wayland_clipboard_acceptance.adb") use
+      "guiyom-wayland-clipboard-acceptance";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches;
+  end Linker;
+
+end Guiyom_Wayland_Clipboard_Acceptance;

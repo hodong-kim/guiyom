@@ -1,0 +1,13 @@
+bin/
+lib/
+obj/
+build/
+src/bindings/skia/skia-config.h
+src/guiyom/display/wayland/fractional-scale-v1-client-protocol.h
+src/guiyom/display/wayland/fractional-scale-v1-protocol.c
+src/guiyom/display/wayland/viewporter-client-protocol.h
+src/guiyom/display/wayland/viewporter-protocol.c
+src/guiyom/display/wayland/xdg-shell-client-protocol.h
+src/guiyom/display/wayland/xdg-shell-protocol.c
+third-party/skia
+tests/generated/

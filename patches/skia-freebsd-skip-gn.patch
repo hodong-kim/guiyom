@@ -1,0 +1,36 @@
+diff --git a/tools/git-sync-deps b/tools/git-sync-deps
+index 1efb98d..37f5164 100755
+--- a/tools/git-sync-deps
++++ b/tools/git-sync-deps
+@@ -13,6 +13,9 @@ Environment Variables:
+   GIT_SYNC_DEPS_PATH: file to get the dependency list from; if unset,
+   will use the file ../DEPS relative to this script's directory.
+ 
++  GIT_SYNC_DEPS_SKIP_GN: if set to a non-empty string, do not fetch the
++  prebuilt GN binary.
++
+   GIT_SYNC_DEPS_QUIET: if set to non-empty string, suppress messages.
+ 
+ Git Config:
+@@ -255,6 +258,7 @@ def main(argv):
+   deps_file_path = os.environ.get('GIT_SYNC_DEPS_PATH', DEFAULT_DEPS_PATH)
+   verbose = not bool(os.environ.get('GIT_SYNC_DEPS_QUIET', False))
+   skip_emsdk = bool(os.environ.get('GIT_SYNC_DEPS_SKIP_EMSDK', False))
++  skip_gn = bool(os.environ.get('GIT_SYNC_DEPS_SKIP_GN', False))
+   shallow = not ('--deep' in argv)
+ 
+   if '--help' in argv or '-h' in argv:
+@@ -264,9 +268,10 @@ def main(argv):
+     return 1
+ 
+   git_sync_deps(deps_file_path, argv, shallow, verbose)
+-  subprocess.check_call(
+-      [sys.executable,
+-       os.path.join(os.path.dirname(deps_file_path), 'bin', 'fetch-gn')])
++  if not skip_gn:
++    subprocess.check_call(
++        [sys.executable,
++         os.path.join(os.path.dirname(deps_file_path), 'bin', 'fetch-gn')])
+   if not skip_emsdk:
+     subprocess.check_call(
+         [sys.executable,

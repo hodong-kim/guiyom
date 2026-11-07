@@ -1,0 +1,21 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index 91f1527..1f6492a 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -1248,7 +1248,6 @@ optional("pdf") {
+   deps = [
+     ":clipstack_utils",
+     ":pathops",
+-    "//third_party/zlib",
+   ]
+   public = skia_pdf_public
+   sources = skia_pdf_sources
+@@ -2077,7 +2076,7 @@ action("skia.h") {
+   skia_h = "$target_gen_dir/skia.h"
+   script = "gn/find_headers.py"
+ 
+-  args = [ rebase_path("//bin/gn") ] + [ rebase_path("//") ] +
++  args = [ rebase_path("/usr/local/bin/gn") ] + [ rebase_path("//") ] +
+          [ rebase_path(skia_h, root_build_dir) ] +
+          rebase_path(skia_public_includes)
+   depfile = "$skia_h.deps"

@@ -1,0 +1,3 @@
+[submodule "third-party/skia"]
+	path = third-party/skia
+	url = https://skia.googlesource.com/skia

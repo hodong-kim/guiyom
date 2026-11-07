@@ -1,0 +1,23 @@
+-- ============================================================================
+-- guiyom_c_runtime.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_config.gpr";
+
+project Guiyom_C_Runtime is
+
+  for Languages use ("C");
+  for Source_Dirs use ("src/c/runtime");
+  for Source_Files use ("guiyom-c-runtime.c");
+  -- GPRbuild places aggregate SAL binder/exchange state in the last member
+  -- project's object directory, not only the aggregate's nominal Object_Dir.
+  -- Static and shared archives must not reuse each other's rebuild state.
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/c-runtime-" &
+    Guiyom_Config.Library_Type;
+
+  package Compiler is
+    for Default_Switches ("C") use Guiyom_Config.C_Switches;
+  end Compiler;
+
+end Guiyom_C_Runtime;

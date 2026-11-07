@@ -1,0 +1,45 @@
+Guiyom Text Editor development sample
+
+This page exercises the implementation-only file-scale Text_Editor before SDK publication.
+The public feature gallery remains the normal SDK consumer; this page is explicitly development-only.
+
+Use Load / Refresh after opening the page.
+Use Line Up and Line Down to move the semantic viewport.
+Click inside the editor after loading to exercise focus and caret placement.
+
+UTF-8 samples:
+ASCII: The quick brown fox jumps over the lazy dog.
+Korean: 안녕하세요. Guiyom 텍스트 에디터 샘플입니다.
+Japanese: こんにちは。テキストエディタのサンプルです。
+Emoji: 😀 🚀 🎹
+
+Line 01: bounded viewport staging keeps document-scale storage out of Widget geometry.
+Line 02: file offsets remain 64-bit while rendered segments stay bounded.
+Line 03: source reads and shaping work execute outside Widget LCBS.
+Line 04: publication revalidates document revision, geometry, Theme, and lifecycle.
+Line 05: the editor does not materialize the complete document.
+Line 06: logical line navigation advances semantic anchors rather than giant pixel extents.
+Line 07: pointer hit testing maps bounded UTF-16 layout positions back to UTF-8 bytes.
+Line 08: supplementary Unicode scalars preserve exact boundary and affinity semantics.
+Line 09: stale work is rejected instead of overwriting newer viewport authority.
+Line 10: the document Hold keeps source lifetime valid after owner Context close.
+Line 11: this sample is intentionally ordinary UTF-8 text.
+Line 12: the demo adds no editor-specific worker, cache, manager, or registry.
+Line 13: typing and IME remain blocked on the Cim 3 bounded global snapshot ABI handoff.
+Line 14: unmodified arrow keys move the caret inside the currently visible bounded viewport.
+Line 15: semantic Line Up and Line Down buttons move the viewport independently of the caret.
+Line 16: resize the window and reload to exercise a different bounded viewport height.
+Line 17: switch Light and Dark themes to review editor presentation.
+Line 18: switch away from this page and back; the retained document remains owned by the editor.
+Line 19: long-running use must keep memory bounded by the existing document/editor contracts.
+Line 20: end of the first visible review block.
+Line 21: additional line for vertical navigation.
+Line 22: additional line for vertical navigation.
+Line 23: additional line for vertical navigation.
+Line 24: additional line for vertical navigation.
+Line 25: additional line for vertical navigation.
+Line 26: additional line for vertical navigation.
+Line 27: additional line for vertical navigation.
+Line 28: additional line for vertical navigation.
+Line 29: additional line for vertical navigation.
+Line 30: end of sample.

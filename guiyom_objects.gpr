@@ -1,0 +1,56 @@
+-- ============================================================================
+-- guiyom_objects.gpr
+-- Copyright (c) 2025,2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "clair.gpr";
+with "cim.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Objects is
+
+  Production_Source_Dirs :=
+    ("src",
+     "src/guiyom",
+     "src/guiyom/providers",
+     "src/guiyom/runtime",
+     "src/guiyom/graphics",
+     "src/guiyom/adapters",
+     "src/guiyom/display",
+     "src/guiyom/protocol",
+     "src/guiyom/renderer",
+     "src/guiyom/session",
+     "src/guiyom/widget",
+     "src/guiyom/widget/toggles",
+     "src/guiyom/widget/layouts",
+     "src/guiyom/widget/menus",
+     "src/bindings",
+     "src/bindings/skia",
+     "src/c",
+     "src/menus",
+     "src/typography")
+    & Guiyom_Config.Platform_Production_Source_Dirs;
+
+  Excluded_Production_Sources := ();
+  Production_Languages := ("Ada", "C", "C++");
+
+  case Guiyom_Config.Target_OS is
+    when "freebsd" | "linux" | "android" =>
+      null;
+    when "darwin" =>
+      Production_Languages := ("Ada", "C", "C++", "Objective-C");
+    when "windows" =>
+      Production_Languages := ("Ada", "C");
+      Excluded_Production_Sources :=
+        ("skia-bindings.cpp", "guiyom-renderer-skia-native.cpp");
+  end case;
+
+  for Languages use Production_Languages;
+  for Source_Dirs use Production_Source_Dirs;
+  for Excluded_Source_Files use Excluded_Production_Sources;
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/objects";
+
+  package Naming renames Guiyom_Config.Naming;
+  package Compiler renames Guiyom_Config.Compiler;
+
+end Guiyom_Objects;

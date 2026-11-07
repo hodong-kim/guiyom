@@ -1,0 +1,203 @@
+-- ============================================================================
+-- guiyom.gpr
+-- Copyright (c) 2025,2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_config.gpr";
+
+aggregate library project Guiyom is
+
+  -- First-release Ada SDK surface.  The broad object project remains free to
+  -- compile implementation units; only these specs are the first-release Ada
+  -- SDK source contract. Keep this list exact: `rake verify-ada-sdk-interface`
+  -- rejects implementation/binding exposure and public-spec dependency drift.
+  -- The actual aggregate Interfaces closure consumes this list below and adds
+  -- only the non-Ada-SDK roots required to keep the C artifact complete.
+  SDK_Common_Interface_Sources :=
+    ("guiyom.ads",
+     "guiyom-actions.ads",
+     "guiyom-clipboard.ads",
+     "guiyom-adapters.ads",
+     "guiyom-default_runtime.ads",
+     "guiyom-diagnostics.ads",
+     "guiyom-dnd.ads",
+     "guiyom-display.ads",
+     "guiyom-display_factory.ads",
+     "guiyom-display_provider.ads",
+     "guiyom-events.ads",
+     "guiyom-font_provider.ads",
+     "guiyom-fonts.ads",
+     "guiyom-graphics_provider.ads",
+     "guiyom-image_resource_factory.ads",
+     "guiyom-menus.ads",
+     "guiyom-menus-snapshots.ads",
+     "guiyom-provider_identity.ads",
+     "guiyom-provider_lifecycle.ads",
+     "guiyom-render_commands.ads",
+     "guiyom-render_resources.ads",
+     "guiyom-renderer.ads",
+     "guiyom-renderer_factory.ads",
+     "guiyom-rendering_profile.ads",
+     "guiyom-runtime.ads",
+     "guiyom-runtime-default_generic.ads",
+     "guiyom-session.ads",
+     "guiyom-session-x11_anchors.ads",
+     "guiyom-snapshot.ads",
+     "guiyom-text_input.ads",
+     "guiyom-text_layout_provider.ads",
+     "guiyom-theme.ads",
+     "guiyom-theme-guiyom.ads",
+     "guiyom-text_layout.ads",
+     "guiyom-text_layout_factory.ads",
+     "guiyom-widget.ads",
+     "guiyom-widget-about_dialog.ads",
+     "guiyom-widget-dialog.ads",
+     "guiyom-widget-file_dialog.ads",
+     "guiyom-widget-button.ads",
+     "guiyom-widget-button_base.ads",
+     "guiyom-widget-check_box.ads",
+     "guiyom-widget-combo_box.ads",
+     "guiyom-widget-context_menu.ads",
+     "guiyom-widget-drag_surface.ads",
+     "guiyom-widget-expander.ads",
+     "guiyom-widget-frame.ads",
+     "guiyom-widget-image.ads",
+     "guiyom-widget-image_button.ads",
+     "guiyom-widget-hyperlink.ads",
+     "guiyom-widget-label.ads",
+     "guiyom-widget-layout.ads",
+     "guiyom-widget-layout-box.ads",
+     "guiyom-widget-layout-column.ads",
+     "guiyom-widget-layout-flow.ads",
+     "guiyom-widget-layout-form.ads",
+     "guiyom-widget-layout-grid.ads",
+     "guiyom-widget-layout-row.ads",
+     "guiyom-widget-layout-stack.ads",
+     "guiyom-widget-list_view.ads",
+     "guiyom-widget-menu_bar.ads",
+     "guiyom-widget-menu_item_view.ads",
+     "guiyom-widget-menu_view.ads",
+     "guiyom-widget-progress_bar.ads",
+     "guiyom-widget-radio_button.ads",
+     "guiyom-widget-scroll.ads",
+     "guiyom-widget-scroll_bar.ads",
+     "guiyom-widget-scroll_area.ads",
+     "guiyom-widget-scroll_viewport.ads",
+     "guiyom-widget-split_pane.ads",
+     "guiyom-widget-switch.ads",
+     "guiyom-widget-tab_view.ads",
+     "guiyom-widget-text_field.ads",
+     "guiyom-widget-toggle_base.ads",
+     "guiyom-widget-window.ads",
+     "guiyom-window_control.ads");
+
+  -- GPRbuild's standalone-library Interfaces set is both build-visible and
+  -- part of the binder/ALI closure.  The aggregate therefore needs these
+  -- implementation-only specs for private representations or interface-unit
+  -- implementation closure. Keep them separate from SDK_Interface_Sources:
+  -- they are build-support interfaces, not supported application-facing Ada SDK
+  -- packages, and release source/export metadata must not derive from this list.
+  SAL_Common_Interface_Closure_Sources :=
+    ("guiyom-window_construction_support.ads",
+     "guiyom-protected_storage.ads",
+     "guiyom-wakeup.ads",
+     "guiyom-display_commands.ads",
+     "guiyom-display_channels.ads",
+     "guiyom-display_commands-channel.ads",
+     "guiyom-display-command_execution.ads",
+     "guiyom-display-channel_binding.ads",
+     "guiyom-file_dialog_state.ads",
+     "guiyom-display-present_slot.ads",
+     "guiyom-display-resource_pool.ads",
+     "guiyom-raster_allocation.ads",
+     "guiyom-protocol.ads",
+     "guiyom-protocol-window_control.ads",
+     "guiyom-protocol-clipboard.ads",
+     "guiyom-protocol-widget_lifecycle.ads",
+     "guiyom-protocol-pointer_capture.ads",
+     "guiyom-protocol-window_lifecycle.ads",
+     "guiyom-session_internals.ads",
+     "guiyom-boundary_lifetime.ads",
+     "guiyom-protocol-locking.ads",
+     "guiyom-protocol-widget_initialization.ads",
+     "guiyom-text_input-composition_storage.ads",
+     "guiyom-widget-check_radio_layout.ads",
+     "guiyom-widget-focus.ads",
+     "guiyom-widget-text_input_cim.ads",
+     "guiyom-widget-window-presentation.ads");
+
+  -- Only these native declarations are supported on Wayland-capable targets.
+  -- Private owner representation remains SAL support, never source SDK API.
+  SDK_Wayland_Interface_Sources :=
+    ("guiyom-wayland_host.ads", "guiyom-wayland_host_contracts.ads");
+  SAL_Wayland_Interface_Closure_Sources :=
+    ("guiyom-wayland_host_storage.ads");
+  SDK_Interface_Sources := SDK_Common_Interface_Sources;
+  SAL_Interface_Closure_Sources := SAL_Common_Interface_Closure_Sources;
+  case Guiyom_Config.Target_OS is
+    when "linux" | "freebsd" =>
+      SDK_Interface_Sources :=
+        SDK_Common_Interface_Sources & SDK_Wayland_Interface_Sources;
+      SAL_Interface_Closure_Sources :=
+        SAL_Common_Interface_Closure_Sources & SAL_Wayland_Interface_Closure_Sources;
+    when others => null;
+  end case;
+
+  -- One canonical library serves both Ada and C consumers. The Ada source SDK
+  -- remains the exact allowlist above; the additional interface roots below
+  -- exist only to satisfy standalone-library closure or anchor the exported C
+  -- ABI and target callback objects in the standalone artifact.
+  Platform_Artifact_Roots := ();
+  case Guiyom_Config.Target_OS is
+    when "freebsd" | "linux" =>
+      Platform_Artifact_Roots := ("guiyom-c-drm_callbacks.ads");
+    when "darwin" | "windows" | "android" =>
+      Platform_Artifact_Roots := ();
+  end case;
+
+  Library_Interface_Sources :=
+    SDK_Interface_Sources
+    & SAL_Interface_Closure_Sources
+    & ("guiyom-c.ads", "guiyom-c-runtime.c")
+    & Platform_Artifact_Roots;
+
+  Aggregate_Variant := "static";
+  case Guiyom_Config.Library_Type is
+    when "static" =>
+      Aggregate_Variant := "static";
+    when "relocatable" =>
+      Aggregate_Variant := "shared";
+      case Guiyom_Config.Target_OS is
+        when "freebsd" | "linux" =>
+          -- Rake supplies one explicit GNU/LLD version script for both ELF
+          -- targets. Disable GPRbuild's automatic restricted-symbol script so
+          -- that exactly one linker export-control mechanism is authoritative.
+          for Library_Symbol_Policy use "unrestricted";
+          for Library_Version use "libguiyom.so.0";
+        when "darwin" =>
+          -- The same Rake-owned Ada+C allowlist supplies ld64's explicit
+          -- export list; GPRbuild's restricted policy is not enforced here.
+          for Library_Symbol_Policy use "unrestricted";
+        when "windows" =>
+          -- Rake owns the explicit C/Ada DEF allowlist and GNU auto-export
+          -- suppression. Do not add a second GPR-generated export policy.
+          for Library_Symbol_Policy use "unrestricted";
+        when "android" =>
+          for Library_Symbol_Policy use "restricted";
+      end case;
+      for Library_Options use
+        External_As_List ("GUIYOM_LIBRARY_OPTIONS", " ")
+        & Guiyom_Config.MacOS_Deployment_Switches;
+  end case;
+
+  for Project_Files use ("guiyom_objects.gpr", "guiyom_c_runtime.gpr");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/aggregate-" & Aggregate_Variant;
+  for Library_Name use "guiyom";
+  for Library_Dir use Guiyom_Config.Library_Output_Dir;
+  for Library_Kind use Guiyom_Config.Library_Type;
+  for Interfaces use Library_Interface_Sources;
+  for Library_Standalone use "standard";
+  for Library_Auto_Init use "false";
+
+end Guiyom;

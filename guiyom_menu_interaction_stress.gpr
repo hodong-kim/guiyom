@@ -1,0 +1,29 @@
+-- ============================================================================
+-- guiyom_menu_interaction_stress.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_tests.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Menu_Interaction_Stress is
+
+  for Source_Dirs use ("tests/stress");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/menu-interaction-stress";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("menu_interaction_stress_main.adb");
+
+  package Builder is
+    for Executable ("menu_interaction_stress_main.adb") use
+      "guiyom-menu-interaction-stress";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches;
+  end Linker;
+
+end Guiyom_Menu_Interaction_Stress;

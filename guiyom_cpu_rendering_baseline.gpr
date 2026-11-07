@@ -1,0 +1,14 @@
+with "guiyom_tests.gpr";
+with "guiyom_config.gpr";
+project Guiyom_CPU_Rendering_Baseline is
+  for Source_Dirs use ("tests/performance");
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/cpu-rendering-baseline";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("cpu_raster_probe.adb", "cpu_window_probe.adb",
+                "cpu_list_probe.adb", "cpu_editor_probe.adb", "cpu_rotation_probe.adb", "cpu_input_probe.adb", "cpu_pressure_probe.adb", "cpu_paired_probe.adb", "cpu_churn_probe.adb", "cpu_blocking_probe.adb", "cpu_interaction_probe.adb");
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches;
+  end Linker;
+end Guiyom_CPU_Rendering_Baseline;

@@ -1,0 +1,236 @@
+-- ============================================================================
+-- guiyom_config.gpr
+-- Copyright (c) 2025,2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+
+abstract project Guiyom_Config is
+
+  Root_Dir := Project'Project_Dir;
+  Build_Root := external ("GUIYOM_BUILD_ROOT", Root_Dir & "build");
+
+  Target_Name := external
+    ("GUIYOM_TARGET", external ("TARGET", "x86_64-unknown-freebsd"));
+
+  type Target_OS_Type is
+    ("freebsd", "linux", "darwin", "windows", "android");
+  Target_OS : Target_OS_Type :=
+    external ("GUIYOM_TARGET_OS", external ("OS", "freebsd"));
+
+  Build_Profile_Name :=
+    external ("GUIYOM_BUILD_PROFILE", external ("BUILD", "debug"));
+
+  type Build_Mode_Type is ("debug", "release");
+  Build_Mode : Build_Mode_Type :=
+    external ("GUIYOM_BUILD_PROFILE", external ("BUILD", "debug"));
+
+  type Library_Kind_Type is ("static", "relocatable");
+  Library_Type : Library_Kind_Type :=
+    external ("GUIYOM_LIBRARY_TYPE", "static");
+
+  Object_Output_Root :=
+    Build_Root & "/obj/" & Target_Name & "/" & Build_Profile_Name;
+  Library_Output_Dir :=
+    Build_Root & "/lib/" & Target_Name & "/" & Build_Profile_Name;
+  Executable_Output_Dir :=
+    Build_Root & "/bin/" & Target_Name & "/" & Build_Profile_Name;
+
+  Generated_Dir :=
+    external ("GUIYOM_GENERATED_DIR", Build_Root & "/gen/" & Target_Name);
+  Generated_Skia_Dir :=
+    external ("GUIYOM_GENERATED_SKIA_DIR", Generated_Dir & "/skia");
+  Generated_Wayland_Dir :=
+    external ("GUIYOM_GENERATED_WAYLAND_DIR", Generated_Dir & "/wayland");
+  Tests_Generated_Dir :=
+    Build_Root & "/tests/generated/" & Target_Name;
+
+  Platform_Production_Source_Dirs := ();
+  Test_Linker_Switches := ();
+  Binder_Switches :=
+    External_As_List ("GUIYOM_BINDER_SWITCHES", " ");
+
+  -- Rake validates and resolves this standard input. Direct Darwin GPR
+  -- callers must supply the same explicit value and use gprbuild -s.
+  -- An omitted value deliberately produces an invalid compiler switch.
+  MacOS_Deployment_Switches := ();
+  case Target_OS is
+    when "darwin" =>
+      MacOS_Deployment_Switches :=
+        ("-mmacosx-version-min=" & external ("MACOSX_DEPLOYMENT_TARGET", ""));
+    when others => null;
+  end case;
+
+  Ada_Switches :=
+    ("-gnat2022",
+     "-gnatwa",
+     "-gnatwe",
+     "-gnatw.f",
+     "-fPIC") & MacOS_Deployment_Switches;
+
+  C_Switches :=
+    ("-fPIC",
+     "-Wall",
+     "-Werror",
+     "-I" & Generated_Wayland_Dir) & MacOS_Deployment_Switches;
+
+  CXX_Switches :=
+    ("-std=c++20",
+     "-fPIC",
+     "-Wall",
+     "-Werror",
+     -- Skia headers use clang-scoped attributes that GCC warns about; keep
+     -- Guiyom C++ warnings fatal without treating that compatibility warning
+     -- as fatal.
+     "-Wno-error=attributes",
+     "-I" & Generated_Skia_Dir,
+     "-I" & Root_Dir & "third-party/skia",
+     "-I/usr/include",
+     "-I/usr/local/include")
+    & External_As_List ("GUIYOM_SKIA_CXX_FLAGS", " ")
+    & MacOS_Deployment_Switches;
+
+  Pkg_Config_Cflags :=
+    External_As_List ("GUIYOM_PKG_CFLAGS", " ")
+    & External_As_List ("PKG_CFLAGS", " ");
+  Pkg_Config_Libs :=
+    External_As_List ("GUIYOM_PKG_LDFLAGS", " ")
+    & External_As_List ("PKG_LDFLAGS", " ");
+
+  Dependency_Linker_Switches :=
+    External_As_List ("GUIYOM_DEPENDENCY_LINK_OPTIONS", " ");
+  Linker_Switches :=
+    External_As_List ("GUIYOM_SKIA_LINK_OPTIONS", " ")
+    & Dependency_Linker_Switches
+    & MacOS_Deployment_Switches;
+
+  case Build_Mode is
+    when "debug" =>
+      Ada_Switches := Ada_Switches & ("-O0", "-g", "-gnata");
+      C_Switches   := C_Switches & ("-O0", "-g");
+      CXX_Switches := CXX_Switches & ("-O0", "-g");
+
+    when "release" =>
+      Ada_Switches := Ada_Switches & ("-O2", "-gnatn2");
+      C_Switches   := C_Switches & ("-O2");
+      CXX_Switches := CXX_Switches & ("-O2");
+  end case;
+
+  case Target_OS is
+    when "linux" =>
+      Platform_Production_Source_Dirs :=
+        ("src/platform/descriptor/guiyom",
+         "src/platform/eventfd/guiyom",
+         "src/platform/fontconfig/guiyom",
+         "src/platform/linux_freebsd/guiyom",
+         "src/guiyom/display/unix",
+         "src/bindings/xcb",
+         "src/guiyom/display/xcb",
+         "src/guiyom/display/drm",
+         "src/guiyom/display/wayland",
+         Generated_Wayland_Dir);
+
+      C_Switches      := C_Switches & Pkg_Config_Cflags;
+      Linker_Switches :=
+        Linker_Switches
+        & Pkg_Config_Libs;
+
+    when "freebsd" =>
+      Platform_Production_Source_Dirs :=
+        ("src/platform/descriptor/guiyom",
+         "src/platform/eventfd/guiyom",
+         "src/platform/fontconfig/guiyom",
+         "src/platform/linux_freebsd/guiyom",
+         "src/guiyom/display/unix",
+         "src/bindings/xcb",
+         "src/guiyom/display/xcb",
+         "src/guiyom/display/drm",
+         "src/guiyom/display/wayland",
+         Generated_Wayland_Dir);
+
+      C_Switches      := C_Switches & Pkg_Config_Cflags;
+      Linker_Switches :=
+        Linker_Switches
+        & Pkg_Config_Libs;
+      Test_Linker_Switches := ("-L/usr/local/lib", "-lintl");
+
+    when "windows" =>
+      Platform_Production_Source_Dirs :=
+        ("src/platform/windows/guiyom",
+         "src/guiyom/display/windows");
+      Linker_Switches :=
+        Linker_Switches & ("-lgdi32", "-luser32", "-limm32");
+
+    when "darwin" =>
+      Platform_Production_Source_Dirs :=
+        ("src/platform/descriptor/guiyom",
+         "src/platform/darwin/guiyom",
+         "src/guiyom/display/cocoa");
+      Linker_Switches :=
+        Linker_Switches & ("-framework", "Cocoa",
+                           "-framework", "QuartzCore");
+
+    when "android" =>
+      Platform_Production_Source_Dirs :=
+        ("src/platform/descriptor/guiyom",
+         "src/platform/eventfd/guiyom",
+         "src/platform/fontconfig/guiyom",
+         "src/guiyom/display/android");
+      Linker_Switches :=
+        Linker_Switches & ("-landroid", "-llog", "-lEGL", "-lGLESv2");
+  end case;
+
+  Standalone_Source_Dirs := ("tools/standalone", "tools/standalone/portable");
+  case Target_OS is
+    when "darwin" =>
+      Standalone_Source_Dirs := ("tools/standalone", "tools/standalone/darwin");
+    when others => null;
+  end case;
+
+  package Naming is
+    for Implementation_Suffix ("C++") use ".cpp";
+    for Body_Suffix ("Objective-C") use ".m";
+  end Naming;
+
+  package Compiler is
+    for Default_Switches ("Ada") use Ada_Switches;
+    for Default_Switches ("C") use C_Switches;
+    for Default_Switches ("C++") use CXX_Switches;
+
+    case Target_OS is
+      when "freebsd" | "linux" | "android" =>
+        -- Skia and its only Guiyom C++ bridge share one compiler selected by
+        -- Rake so their C++ ABI cannot diverge through GPRconfig defaults.
+        for Driver ("C++") use
+          external ("GUIYOM_SKIA_CXX", "c++");
+        -- On 2026-09-28, GPRbuild 26.0.1 was observed to carry a GCC
+        -- Include_Switches_Via_Spec setting into an overridden clang++ driver.
+        -- Own the portable -I transport with the C++ compiler boundary.
+        for Include_Switches ("C++") use ("-I");
+      when "darwin" =>
+        -- On 2026-09-27, GNAT 16.1.0 g++ on arm64 macOS was observed to
+        -- produce a Skia bridge reference whose std::optional ABI did not match
+        -- the Apple Clang/libc++ Skia definition. The same shared-compiler
+        -- contract therefore uses Clang/libc++ for both sides on macOS.
+        for Driver ("C++") use
+          external ("GUIYOM_SKIA_CXX", "clang++");
+        -- Do not inherit GNAT/GCC's -specs include transport into clang++.
+        for Include_Switches ("C++") use ("-I");
+        for Driver ("Objective-C") use "clang";
+        for Leading_Required_Switches ("Objective-C") use
+          ("-c", "-x", "objective-c");
+        for Default_Switches ("Objective-C") use
+          C_Switches & ("-fobjc-arc");
+      when "windows" =>
+        null;
+    end case;
+  end Compiler;
+
+  package Binder is
+    for Default_Switches ("Ada") use Binder_Switches;
+  end Binder;
+
+  package Linker is
+    for Linker_Options use Linker_Switches;
+  end Linker;
+
+end Guiyom_Config;

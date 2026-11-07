@@ -1,0 +1,42 @@
+-- ============================================================================
+-- guiyom-demo.gpr
+-- Copyright (c) 2025,2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom.gpr";
+with "guiyom_objects.gpr";
+with "guiyom_systray.gpr";
+with "guiyom_config.gpr";
+with "guiyom_diagnostic_observers.gpr";
+
+project Guiyom.Demo is
+
+  Platform_Source_Dirs := ();
+
+  case Guiyom_Config.Target_OS is
+    when "windows" =>
+      Platform_Source_Dirs := ("demo/platform/windows");
+    when "linux" | "freebsd" | "darwin" | "android" =>
+      Platform_Source_Dirs := ("demo/platform/posix");
+  end case;
+
+  case Guiyom_Config.Target_OS is
+    when "darwin" => for Languages use ("Ada", "Objective-C");
+    when others => for Languages use ("Ada");
+  end case;
+
+  for Source_Dirs use ("demo") & Platform_Source_Dirs
+    & Guiyom_Config.Standalone_Source_Dirs;
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/demo";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("main.adb");
+
+  package Builder is
+    for Executable ("main.adb") use "guiyom-demo";
+  end Builder;
+
+  package Naming renames Guiyom_Config.Naming;
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+end Guiyom.Demo;

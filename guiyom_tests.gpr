@@ -1,0 +1,91 @@
+-- ============================================================================
+-- guiyom_tests.gpr
+-- Copyright (c) 2025,2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_objects.gpr";
+with "guiyom_config.gpr";
+with "guiyom_diagnostic_observers.gpr";
+
+project Guiyom_Tests is
+
+  Platform_Test_Source_Dirs := ();
+  Platform_Test_Mains := ();
+  Extra_Test_Linker_Switches := ();
+  Test_Fixture_Linker_Switches := ();
+
+  case Guiyom_Config.Target_OS is
+    when "linux" | "freebsd" =>
+      for Languages use ("Ada", "C");
+      Test_Fixture_Linker_Switches :=
+        ("-lwayland-server", "-Wl,--wrap=wl_proxy_destroy",
+         "-Wl,--wrap=wl_display_disconnect");
+      Platform_Test_Mains := ("test_wayland_borrowed_probe.adb", "test_wayland_owned_probe.adb");
+      Platform_Test_Source_Dirs :=
+        ("tests/platform/eventfd",
+         "tests/platform/linux_freebsd");
+      -- White-box tests link the production object project directly rather than
+      -- the standalone public library. The DRM C shim calls these exported Ada
+      -- callbacks without an Ada semantic dependency, so anchor that production
+      -- object explicitly in the internal test executable.
+      Extra_Test_Linker_Switches :=
+        (Guiyom_Config.Object_Output_Root &
+         "/objects/guiyom-c-drm_callbacks.o");
+    when "windows" =>
+      for Languages use ("Ada");
+      Platform_Test_Source_Dirs :=
+        ("tests/platform/windows", "tests/platform/thread_cpu_unsupported",
+         "tests/platform/heap_snapshot_unsupported");
+    when "darwin" =>
+      for Languages use ("Ada", "Objective-C");
+      Platform_Test_Source_Dirs :=
+        ("tests/platform/darwin", "tests/platform/thread_cpu_unsupported",
+         "tests/platform/heap_snapshot_unsupported");
+    when "android" =>
+      for Languages use ("Ada");
+      Platform_Test_Source_Dirs :=
+        ("tests/platform/eventfd", "tests/platform/thread_cpu_unsupported",
+         "tests/platform/heap_snapshot_unsupported");
+  end case;
+
+  for Source_Dirs use
+    ("tests",
+     Guiyom_Config.Tests_Generated_Dir,
+     "tests/guiyom",
+     "tests/protocol")
+    & Platform_Test_Source_Dirs & Guiyom_Config.Standalone_Source_Dirs;
+  -- The imported diagnostic project exclusively owns these helper units.
+  -- All other platform tests, fixtures and linker switches stay here.
+  for Excluded_Source_Files use
+    Guiyom_Diagnostic_Observers.Observer_Source_Files;
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/tests";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("test_main.adb", "test_skia.adb") & Platform_Test_Mains;
+
+  package Linker is
+    for Switches ("test_control_cleanup_failure.adb") use
+      Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches &
+      external_as_list ("GUIYOM_CONTROL_CLEANUP_PROBE_LINK", "|");
+    for Switches ("test_xcb_clair_cleanup_probe.adb") use
+      Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches &
+      external_as_list ("GUIYOM_XCB_CLAIR_CLEANUP_PROBE_LINK", "|");
+    for Switches ("test_skia_peek_failure.adb") use
+      Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches &
+      external_as_list ("GUIYOM_SKIA_PEEK_PROBE_LINK", "|");
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches;
+    for Switches ("test_main.adb") use
+      Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches & Extra_Test_Linker_Switches;
+    for Switches ("test_drm_release_quarantine_probe.adb") use
+      Guiyom_Config.Test_Linker_Switches & Test_Fixture_Linker_Switches & Extra_Test_Linker_Switches;
+  end Linker;
+
+  package Builder is
+    for Executable ("test_main.adb") use "guiyom-unit-tests";
+    for Executable ("test_skia.adb") use "test-skia";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Naming renames Guiyom_Config.Naming;
+  package Binder renames Guiyom_Config.Binder;
+
+end Guiyom_Tests;

@@ -1,0 +1,25 @@
+-- ============================================================================
+-- guiyom_systray_acceptance.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_systray.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Systray_Acceptance is
+
+  for Languages use ("Ada");
+  for Source_Dirs use ("tests/native/systray");
+  for Object_Dir use Guiyom_Config.Object_Output_Root & "/systray-acceptance";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("guiyom_systray_acceptance.adb");
+
+  package Builder is
+    for Executable ("guiyom_systray_acceptance.adb") use
+      "guiyom-systray-acceptance";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+end Guiyom_Systray_Acceptance;

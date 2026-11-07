@@ -1,0 +1,40 @@
+-- ============================================================================
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom_config.gpr";
+
+-- Non-installed diagnostic support only. Neither the SDK nor production
+-- objects import this project. Keep one owner for each selected helper unit;
+-- searching a test directory does not admit its other sources or fixtures.
+project Guiyom_Diagnostic_Observers is
+
+  Observer_Source_Dirs := ("tests");
+  Observer_Source_Files :=
+    ("guiyom_test_thread_cpu.ads", "guiyom_test_heap_snapshot.ads",
+     "guiyom_test_thread_cpu.adb", "guiyom_test_heap_snapshot.adb");
+
+  case Guiyom_Config.Target_OS is
+    when "linux" | "freebsd" =>
+      for Languages use ("Ada", "C");
+      Observer_Source_Dirs := Observer_Source_Dirs &
+        ("tests/platform/linux_freebsd");
+      Observer_Source_Files := Observer_Source_Files &
+        ("guiyom-test-thread-cpu.c", "guiyom-test-heap-snapshot.c");
+    when "windows" | "darwin" | "android" =>
+      for Languages use ("Ada");
+      Observer_Source_Dirs := Observer_Source_Dirs &
+        ("tests/platform/thread_cpu_unsupported",
+         "tests/platform/heap_snapshot_unsupported");
+  end case;
+
+  for Source_Dirs use Observer_Source_Dirs;
+  for Source_Files use Observer_Source_Files;
+  for Object_Dir use Guiyom_Config.Object_Output_Root &
+    "/diagnostic-observers";
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Naming renames Guiyom_Config.Naming;
+  package Binder renames Guiyom_Config.Binder;
+
+end Guiyom_Diagnostic_Observers;

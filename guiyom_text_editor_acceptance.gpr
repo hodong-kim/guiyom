@@ -1,0 +1,29 @@
+-- ============================================================================
+-- guiyom_text_editor_acceptance.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Text_Editor_Acceptance is
+
+  for Languages use ("Ada");
+  for Source_Dirs use ("tests/native/text_editor", "tests/guiyom");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/text-editor-acceptance";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("guiyom_text_editor_acceptance.adb");
+
+  package Builder is
+    for Executable ("guiyom_text_editor_acceptance.adb") use
+      "guiyom-text-editor-acceptance";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder is
+    for Default_Switches ("Ada") use
+      Guiyom_Config.Binder_Switches & ("-E");
+  end Binder;
+
+end Guiyom_Text_Editor_Acceptance;

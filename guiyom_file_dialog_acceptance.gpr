@@ -1,0 +1,30 @@
+-- ============================================================================
+-- guiyom_file_dialog_acceptance.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+with "guiyom.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_File_Dialog_Acceptance is
+
+  for Languages use ("Ada");
+  for Source_Dirs use ("tests/native/file_dialog");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/file-dialog-acceptance";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("guiyom_file_dialog_acceptance.adb");
+
+  package Builder is
+    for Executable ("guiyom_file_dialog_acceptance.adb") use
+      "guiyom-file-dialog-acceptance";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  -- Retain native exception tracebacks for operator acceptance diagnostics.
+  package Binder is
+    for Default_Switches ("Ada") use
+      Guiyom_Config.Binder_Switches & ("-E");
+  end Binder;
+
+end Guiyom_File_Dialog_Acceptance;

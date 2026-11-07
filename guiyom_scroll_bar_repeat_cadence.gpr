@@ -1,0 +1,30 @@
+-- ============================================================================
+-- guiyom_scroll_bar_repeat_cadence.gpr
+-- Copyright (c) 2026 Hodong Kim <hodong@nimfsoft.com>
+-- STRICTLY CONFIDENTIAL & PROPRIETARY
+-- ============================================================================
+
+with "guiyom_tests.gpr";
+with "guiyom_config.gpr";
+
+project Guiyom_Scroll_Bar_Repeat_Cadence is
+
+  for Source_Dirs use ("tests/stress");
+  for Object_Dir use
+    Guiyom_Config.Object_Output_Root & "/scroll-bar-repeat-cadence";
+  for Exec_Dir use Guiyom_Config.Executable_Output_Dir;
+  for Main use ("scroll_bar_repeat_cadence_main.adb");
+
+  package Builder is
+    for Executable ("scroll_bar_repeat_cadence_main.adb") use
+      "guiyom-scroll-bar-repeat-cadence";
+  end Builder;
+
+  package Compiler renames Guiyom_Config.Compiler;
+  package Binder renames Guiyom_Config.Binder;
+
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches;
+  end Linker;
+
+end Guiyom_Scroll_Bar_Repeat_Cadence;

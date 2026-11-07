@@ -1,0 +1,30 @@
+diff --git a/third_party/third_party.gni b/third_party/third_party.gni
+--- a/third_party/third_party.gni
++++ b/third_party/third_party.gni
+@@ -5,6 +5,7 @@
+
+ declare_args() {
+   third_party_isystem = true
++  skia_system_prefix = ""
+ }
+
+ template("third_party_config") {
+@@ -104,6 +105,18 @@
+ template("system") {
+   config(target_name + "_public") {
+     forward_variables_from(invoker, "*", [])
++
++    if (is_mac && skia_system_prefix != "") {
++      if (!defined(include_dirs)) {
++        include_dirs = []
++      }
++      include_dirs += [ "$skia_system_prefix/include" ]
++
++      if (!defined(lib_dirs)) {
++        lib_dirs = []
++      }
++      lib_dirs += [ "$skia_system_prefix/lib" ]
++    }
+   }
+   group(target_name) {
+     public_configs = [ ":" + target_name + "_public" ]

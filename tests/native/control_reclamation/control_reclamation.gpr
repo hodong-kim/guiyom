@@ -1,0 +1,33 @@
+with "../../../guiyom_objects.gpr";
+with "../../../guiyom_config.gpr";
+project Control_Reclamation is
+  Root := external("GUIYOM_NATIVE_CONTROL_PROBE_ROOT");
+  for Languages use ("Ada", "C");
+  for Source_Dirs use (".");
+  for Object_Dir use Root & "/obj";
+  for Exec_Dir use Root & "/bin";
+  for Main use ("native_control_storage.adb", "native_factory_storage.adb",
+                "native_widget_constructor_storage.adb");
+  package Compiler renames Guiyom_Config.Compiler;
+  package Naming renames Guiyom_Config.Naming;
+  -- Keep GNAT allocation/mutex calls inside this wrapped test executable.
+  -- Dynamic runtime internals bypass executable --wrap interception.
+  package Binder is
+    for Default_Switches ("Ada") use
+      Guiyom_Config.Binder_Switches & ("-static");
+  end Binder;
+  package Linker is
+    for Default_Switches ("Ada") use Guiyom_Config.Test_Linker_Switches &
+      ("-Wl,--wrap=malloc", "-Wl,--wrap=free",
+       "-Wl,--wrap=pthread_mutex_init", "-Wl,--wrap=pthread_mutex_destroy",
+       "-Wl,-Map," & Root & "/native-control.map");
+    for Switches ("native_factory_storage.adb") use Guiyom_Config.Test_Linker_Switches &
+      ("-Wl,--wrap=malloc", "-Wl,--wrap=free",
+       "-Wl,--wrap=pthread_mutex_init", "-Wl,--wrap=pthread_mutex_destroy",
+       "-Wl,-Map," & Root & "/native-factory.map");
+    for Switches ("native_widget_constructor_storage.adb") use Guiyom_Config.Test_Linker_Switches &
+      ("-Wl,--wrap=malloc", "-Wl,--wrap=free",
+       "-Wl,--wrap=pthread_mutex_init", "-Wl,--wrap=pthread_mutex_destroy",
+       "-Wl,-Map," & Root & "/native-widget-constructor.map");
+  end Linker;
+end Control_Reclamation;
